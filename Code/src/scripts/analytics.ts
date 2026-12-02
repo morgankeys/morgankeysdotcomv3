@@ -275,7 +275,12 @@ function handleLinkClick(event: MouseEvent): void {
   const path = url.pathname;
   const network = socialNetwork(host);
 
-  if (onDomain(host, "docs.google.com") && path.startsWith("/document/")) {
+  // Checked before socials so the resume, hosted on GitHub, isn't counted as
+  // a GitHub profile click.
+  if (
+    onDomain(host, "github.com") &&
+    path.startsWith("/morgankeys/markdown-resume/")
+  ) {
     track("resume_open", params);
   } else if (onDomain(host, "figma.com") && path.startsWith("/deck/")) {
     track("deck_open", params);

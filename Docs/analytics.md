@@ -82,7 +82,7 @@ ones that land on a route.
 
 | Event            | Extra parameters                     | Matched by                                             |
 | ---------------- | ------------------------------------ | ------------------------------------------------------ |
-| `resume_open`    | —                                    | `docs.google.com/document/…`                           |
+| `resume_open`    | —                                    | `github.com/morgankeys/markdown-resume/…`              |
 | `deck_open`      | —                                    | `figma.com/deck/…`                                     |
 | `prototype_open` | —                                    | `figma.com/make/…` or `/proto/…`                       |
 | `social_click`   | `network`                            | GitHub, LinkedIn, X, Substack, Threads                 |
