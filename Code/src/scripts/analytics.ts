@@ -275,7 +275,14 @@ function handleLinkClick(event: MouseEvent): void {
   const path = url.pathname;
   const network = socialNetwork(host);
 
-  if (onDomain(host, "docs.google.com") && path.startsWith("/document/")) {
+  // /resume.pdf proxies the PDF in the markdown-resume repo (Code/vercel.json).
+  // A direct link to that repo is checked before socials so it isn't counted
+  // as a GitHub profile click.
+  if (
+    (url.origin === window.location.origin && path === "/resume.pdf") ||
+    (onDomain(host, "github.com") &&
+      path.startsWith("/morgankeys/markdown-resume/"))
+  ) {
     track("resume_open", params);
   } else if (onDomain(host, "figma.com") && path.startsWith("/deck/")) {
     track("deck_open", params);
