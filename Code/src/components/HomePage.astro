@@ -247,12 +247,12 @@ const projects: Project[] = [
 ];
 
 /**
- * The latest PDF that the markdown-resume repo's CI exports and commits on
- * `main`. The path stays fixed across exports, so this always serves the
- * newest version. Renaming the role folder or Markdown file there breaks it.
+ * The published PDF on the markdown-resume repo's `main` branch. Its `publish`
+ * step overwrites this path, so it always serves the last published version.
+ * Renaming the resume or its `output-filename` there changes the URL.
  */
 const resumeUrl =
-  "https://github.com/morgankeys/markdown-resume/raw/main/Export/Latest/Design%20jobs/Resume%202026%20-%20%20Design.pdf";
+  "https://github.com/morgankeys/markdown-resume/raw/main/Published/Design/mkeys_resume_2026.pdf";
 
 /** Shown under the name in the sidebar and again in the contact section. */
 const socials: { name: LogoName; href: string; label: string }[] = [
