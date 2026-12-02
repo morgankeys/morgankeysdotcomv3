@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/resume.pdf",
+      "destination": "https://raw.githubusercontent.com/morgankeys/markdown-resume/main/Published/Design/mkeys_resume_2026.pdf"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/resume.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"mkeys_resume_2026.pdf\""
+        }
+      ]
+    }
+  ]
+}

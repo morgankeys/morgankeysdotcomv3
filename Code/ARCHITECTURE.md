@@ -23,7 +23,8 @@ This document is the **how the site works and how to work with it** guide for AI
 **Key commands** (run in `Code/`):
 
 - `npm run tokens` — Regenerate CSS custom properties from Figma exports
-- `npm run dev` — Start dev server (localhost:4321)
+- `npm run dev` — Start dev server (localhost:4321); Storybook is at `/dev/`
+- `npm run storybook` — Storybook on its own, at `http://127.0.0.1:6006/`
 - `npm run build` — Build to `dist/`
 - `npm run lint` — Prettier check + ESLint + Stylelint
 - `npm run check` — TypeScript and Astro type check (`astro check`)
@@ -44,7 +45,7 @@ This document is the **how the site works and how to work with it** guide for AI
 ## Stack
 
 - **Astro 7** — Static site generator, output: `static`
-- **Vue 3** — Islands for client-side interactivity (theme toggle, lightbox)
+- **Vue 3** — Islands for client-side interactivity (theme toggle, carousel, contact form)
 - **Style Dictionary 5** — Token pipeline with W3C DTCG support
 - **Sharp** — Image processing for responsive srcset + WebP conversion
 - **TypeScript** — Type safety across components
@@ -67,6 +68,8 @@ Code/
 │   └── build.mjs              # Transforms DTCG tokens to CSS custom properties
 ├── scripts/
 │   ├── ds-validate.mjs        # Design-system compliance validation
+│   ├── stories-check.mjs      # Fails lint when a component has no story
+│   ├── build-storybook-dev.mjs # Writes Storybook to dist/dev on feature previews
 │   └── generate-placeholder.mjs  # Dev utility (raster image generator)
 ├── src/
 │   ├── styles/
@@ -76,6 +79,7 @@ Code/
 │   │   │   ├── _typescale.css # Editorial + UI typography
 │   │   │   ├── _font.css      # Font family mappings
 │   │   │   ├── _shape.css     # Corner radii
+│   │   │   ├── _state.css     # Focus indicator thickness + offset
 │   │   │   └── _spacing.css   # Editorial spacing + component-level UI spacing (ui-*)
 │   │   ├── global.css         # Minimal universal styles (reset, base type, selection)
 │   │   └── fonts.css          # Self-hosted @fontsource imports
@@ -100,16 +104,27 @@ Code/
 │   │   ├── Section.astro      # Semantic section wrapper
 │   │   ├── Container.astro    # Max-width content wrapper
 │   │   ├── Prose.astro        # Editorial content wrapper (vertical rhythm)
+│   │   ├── ArticleHeader.astro # Dune editorial article header
+│   │   ├── PullQuote.astro    # Dune editorial pull quote
+│   │   ├── Callout.astro      # Dune editorial callout
+│   │   ├── Metric.astro       # Dune editorial metric (value + caption)
+│   │   ├── MetricGroup.astro  # Dune editorial metric group (case study results)
 │   │   ├── Figure.astro       # Image wrapper (astro:assets integration)
 │   │   ├── Button.vue         # M3 label button (5 styles, 5 sizes, 2 shapes)
-│   │   ├── Tag.astro          # Small pill label
-│   │   ├── ThemeToggle.vue    # System/dark/light color mode toggle (Vue island)
-│   │   └── Lightbox.vue       # Full-screen image viewer (Vue island)
+│   │   ├── Chip.vue           # Dune assist / filter chip
+│   │   ├── Divider.astro      # Dune divider
+│   │   ├── Tooltip.vue        # Dune plain tooltip
+│   │   ├── Dialog.astro       # Shared modal shell: Dune Dialog, bottom sheet on phones
+│   │   ├── SegmentedButton.vue # Dune single-select segmented button
+│   │   ├── Fab.vue            # Dune FAB and Extended FAB
+│   │   ├── FabMenu.vue        # Dune FAB menu (Vue island)
+│   │   ├── TextField.vue      # Dune outlined / filled text field
+│   │   └── ThemeToggle.vue    # Cycles system/dark/light color mode (Vue island)
 │   ├── pages/
 │   │   ├── index.astro        # Home page: renders components/HomePage.astro
-│   │   ├── dev/               # Specimens (dev + feature previews); see Agents/context/draft-content.md
 │   │   └── work/[id].astro    # Each case study's route, /work/<id>/: the home page with that study open
 │   └── assets/                # Images (processed by astro:assets)
+├── .storybook/                # Component catalog, served at /dev/ (dev + feature previews)
 └── dist/                      # Build output (gitignored; regenerate with `npm run build`)
 ```
 
@@ -150,6 +165,8 @@ All files in `src/styles/tokens/` are **build artifacts** (gitignored). Never ha
   and tracking em.
 - **`_font.css`** — `--md-ref-font-brand|plain|mono` mapped to self-hosted fonts (Platypi, Instrument Sans, IBM Plex Mono)
 - **`_shape.css`** — Corner radii (none → extra-extra-large → full)
+- **`_state.css`** — Material 3 state tokens from the `State` collection: the focus
+  indicator's thickness (3px) and outer offset (2px)
 - **`_spacing.css`** — Responsive **editorial** spacing (`eyebrow-to-title`,
   `body-to-section`, etc.) for document-flow rhythm: Compact on `:root`, Medium at
   `37.5em`, and Expanded at `52.5em`; responsive **component-level `ui-*`** roles use
@@ -168,6 +185,7 @@ All generated tokens follow MD3-style naming with kebab-case:
 - `--dune-sys-typescale-*` (display, headline, title, body, label)
 - `--dune-sys-typescale-*-size|line-height|tracking|weight|font` (individual props)
 - `--dune-sys-shape-corner-*` (none, extra-small, small, medium, large, extra-large, extra-extra-large, full)
+- `--dune-sys-state-*` (focus-indicator-thickness, focus-indicator-outer-offset)
 - `--dune-sys-spacing-*` (editorial) and `--dune-sys-spacing-ui-*` (component-level)
 - `--dune-ref-spacing-*` (fixed Material-derived spacing references)
 - `--md-ref-font-*` (brand, plain, mono)
@@ -369,10 +387,9 @@ count. The optional local `--strict` flag exits 1 on deviation count alone, neve
 missing rationale, and CI does not pass it. A rationale whose deviation was fixed or reworded is dropped
 on the next run; the backlog is tracked, so the loss is visible in `git diff`.
 
-The four exceptions this section once listed (component padding in `Button`, `Prose`, and
-`Tag`; the `Lightbox` backdrop) are resolved — the `--dune-sys-spacing-ui-*` scale supplied
-the missing component padding steps, and the lightbox backdrop now derives from
-`var(--dune-sys-color-scrim)` through `color-mix`.
+The exceptions this section once listed (component padding in `Button`, `Prose`, and
+`Tag`) are resolved — the `--dune-sys-spacing-ui-*` scale supplied the missing component
+padding steps.
 
 **Never weaken lint rules or invent local tokens to make a violation disappear.** If no
 suitable token exists, write its rationale on the deviation's `Rationale:` line in the
@@ -397,7 +414,7 @@ This prototype's side of it is `design-export/`:
 
 - `config.mjs` — where the tokens are, what each role is for, the shadcn/ui and Tailwind
   mappings, the shipped components and their props, and the usage guidance.
-- `react/*.tsx` — React ports of `Button`, `IconButton`, and `Tag`. Only markup is
+- `react/*.tsx` — React ports of `Button`, `IconButton`, and `Chip`. Only markup is
   ported. Their styles are lifted from the original `.vue` / `.astro` files at export
   time, so each port must keep the same class names and `data-*` attributes as its
   original. Update the port and its `props` entry whenever the original's template or
@@ -554,7 +571,7 @@ Horizontal content wrapper with max-width and responsive padding.
 
 #### Prose
 
-Editorial content wrapper applying vertical rhythm to child elements (headings, paragraphs, lists, blockquotes, code). Use for long-form text content.
+Editorial content wrapper applying vertical rhythm to child elements (headings, paragraphs, lists, blockquotes, code). Use for long-form text content. Its element rules are `:global()` under the scoped `.prose`, so they reach slotted content. A bare `<blockquote>` matches `PullQuote`'s `rule` variant.
 
 **Props:**
 
@@ -571,6 +588,30 @@ Editorial content wrapper applying vertical rhythm to child elements (headings, 
   </ul>
 </Prose>
 ```
+
+#### ArticleHeader
+
+Dune "Editorial / Article header": eyebrow (uppercase, `on-surface-variant`), title,
+standfirst, and a byline row of short items joined with middle dots. Each gap is an
+Editorial spacing token (`eyebrow-to-title`, `title-to-standfirst`,
+`standfirst-to-byline`, `byline-to-body`), and leaving a part out removes its gap.
+Props: `title`, `eyebrow?`, `standfirst?`, `byline?` (string[]), `level?` (`1` default |
+`2`), `class?`. Anything after the byline (tags, a lead figure) goes in the default slot.
+`CaseStudyLayout` uses it for its title block.
+
+#### PullQuote
+
+Dune "Editorial / Pull quote", a `<figure>` with `quote-outer` space above and below, the
+Editorial quote style, and no quotation marks. Props: `attribution?`, `variant` (`rule`
+default, a 2px primary rule | `centered`, no rule), `class?`. Quote text in the default
+slot.
+
+#### Callout
+
+Dune "Editorial / Callout": a `surface-container` aside with an extra-small corner and
+24px padding, for asides and constraints, never warnings. Props: `heading?` (Editorial
+subsection style), `class?`; body (Editorial body) in the default slot. Open items in a
+draft study are `DraftNote`, not a callout.
 
 #### Figure
 
@@ -654,23 +695,36 @@ same-origin paths, and `mailto:` / `tel:` links are left alone.
 </Button>
 ```
 
-#### Tag
+#### Chip
 
-Small pill-shaped label for categorization.
+Dune Assistive and Filter chips: 32px tall, 8px corner, label-large. Replaces the old
+`Tag`.
 
-**Props:**
+**Props:** `variant` (`assist` default | `filter`), `as` (`span` default | `button` |
+`a`), `href?`, `elevated?`, `selected?` (filter only), `disabled?`. Label via the default
+slot; leading 18px icon via the `icon` slot.
 
-- `class` (string, optional)
-
-**Slots:**
-
-- Default slot — Tag text
-
-**Usage:**
+- `as="span"` is a static label (case study tags) with no states.
+- `button` and `a` add the state layer and the focus indicator.
+- A selected filter chip fills with `secondary-container`, shows a check mark, and reports
+  `aria-pressed` as a button. The parent owns `selected`.
 
 ```astro
-<Tag>Design Systems</Tag>
+<Chip>Design systems</Chip>
+<Chip as="button" variant="filter" selected>Remote</Chip>
 ```
+
+#### Divider
+
+Dune divider: a 1px `outline-variant` `<hr>`. Props: `vertical?`, `inset` (`none` default
+| `start` | `middle`, 16px insets), `class?`. `Banner`'s `section` variant uses it.
+
+#### Tooltip
+
+Dune plain tooltip (Vue). Wraps its trigger in the default slot; props `text` and `align`
+(`center` default | `start` | `end`). Shows after 0.5s on hover and at once on keyboard
+focus; Escape hides it (WCAG 1.4.13). It repeats the trigger's accessible name, so it is
+hidden from assistive tech. `ThemeToggle` uses it instead of a native `title`.
 
 ### Home Page Components
 
@@ -695,6 +749,27 @@ All are token-driven with scoped styles. Media props take imported `ImageMetadat
   Root carries `data-component="IconButton"` plus `data-variant`, `data-size`, `data-shape`,
   `data-width` for inspection and styling. Renders as static HTML in Astro (no `client:*`
   directive) and works reactively inside Vue islands.
+  `toggle` + `selected` make it Dune's "Icon button togglable": `aria-pressed` and
+  `data-selected` are set, colors swap per variant, and the shape morphs (round goes
+  square when selected, square goes round). An optional `selected` slot holds the
+  selected glyph. The parent owns `selected`; links ignore `toggle`.
+- **`SegmentedButton.vue`** — Dune single-select segmented button. Props: `label` (group
+  name), `options` (`{ value, label }[]`), `modelValue`, `iconOnly?`; emits
+  `update:modelValue`. A `role="radiogroup"` with one tab stop; arrows, Home, and End move
+  the selection. Icons come from the scoped `icon` slot (`{ value, selected }`); a labeled
+  selected segment shows a check instead.
+- **`Fab.vue`** — Dune FAB and Extended FAB. Props: `label` (required; visible only when
+  `extended`), `size` (`sm | md | lg`: 56, 80, 96px), `color` (`primary-container`,
+  `secondary-container`, `tertiary-container`, `primary`, `secondary`, `tertiary`; default
+  `primary-container`), `extended?`, `as` (`button | a`), `href?`, `type?`. Icon via default
+  slot. Rests at elevation 3, lifts to 4 on hover (`--dune-sys-elevation-light-4-box-shadow`,
+  defined with the other elevations in `global.css`).
+- **`FabMenu.vue`** — Dune FAB menu (use in a Vue island). Props: `label`, `closeLabel?`,
+  `items` (`{ label, href?, value? }[]`), `color` (`primary | secondary | tertiary`). Emits
+  `select` for button items. Closed, the toggle is a container-colored FAB; open, it morphs
+  into a round close button in the solid role and the items fade in above it. Escape, a
+  click outside, or choosing an item closes it. Toggle glyph via the default slot; item
+  glyphs via the scoped `icon` slot (`{ item }`).
 - **`ListItem.astro`** — `<li>` with a token bullet marker; use inside a `<ul>`. Slot = text.
 - **`FactsList.astro`** — Titled bulleted list (renders `ListItem`s). Props: `heading`,
   `items` (string[]), `variant` (`compact | card`), `class?`.
@@ -723,7 +798,7 @@ All are token-driven with scoped styles. Media props take imported `ImageMetadat
   `IntroOverlay`.
 - **`IntroOverlay.astro`** — Full bio dialog opened by IntroCard (Figma node
   445:5094). Props: `id`, `title`, `subtitle?`, `body`, `image`, `imageAlt?`,
-  `crop?`. Same dialog shell as CaseStudyOverlay; 512px portrait band with
+  `crop?`. Built on `Dialog.astro`, like CaseStudyOverlay; 512px portrait band with
   display-small headline on the photo, then full body-large copy below.
 - **`CaseStudyCard.astro`** — Tall case-study carousel slide. Props: `tone`
   (`night | dusk | teal | rust | ochre | sun`), `title`, `subtitle?`, `body`, `href`,
@@ -777,12 +852,21 @@ navigating to a page. Four pieces:
    `subtitle?`, `standfirst?`, `highlights?`, `summary?`, `image`, `imageAlt?`, `crop?`;
    body via default slot. With `summary`, the standfirst sits in a "Summary" card
    (`inverse-surface`, like Banner) under the subtitle, followed by any `highlights`
-   through `case-study/Highlights.astro`: each value in the `metric` type style with its
-   one-line detail, three columns that stack below `breakpoints-sm`. They sit in the
-   header, not the body, so a study leads with its results. A `summary` named slot ends
+   through `MetricGroup.astro` (Dune "Editorial / Metric group"): each `Metric` is a value
+   in the `metric` type style over its one-line detail in `caption`, in a wrapping row
+   under a 1px rule. They sit in the header, not the body, so a study leads with its
+   results. A `summary` named slot ends
    the card; Chart of Accounts puts its prototype Banner there, which drops its own
    surface inside the card. Without it, the standfirst
    is a plain lead paragraph.
+   The shell around it is **`Dialog.astro`**, shared with `IntroOverlay` and
+   `ContactOverlay`. It owns the `<dialog>`, scrim, transition, close button, card
+   surface, and the bottom-sheet layout below `breakpoints-sm`. Props: `id`,
+   `closeLabel`, `labelledBy?` (default `<id>-title`), `width?` (`lg | sm`),
+   `surface?` (`tone | container`), `sheet?` (`fill` grows to the screen bottom, `hug`
+   stays content-sized), `autofocusClose?`; other attributes land on the `<dialog>`.
+   Keep its `overlay` and `card` class names: `case-study-overlay.ts` and
+   `analytics.ts` select by them.
    Sizing: the `<dialog>` fills the viewport and is the scrollport (scrollbar hidden;
    page behind it is locked). The inner card hugs its content — 1024px max
    (`breakpoints-lg`), 384px min, with a `ui-3xl` padding around it so overflow extends
@@ -898,9 +982,8 @@ color tokens pinned to dark mode because they sit on the scrim. Two pieces:
 
 1. **`ImageZoomOverlay.astro`** — one dialog, mounted once by `BaseLayout` (so it never
    needs adding to a page). Its frame and scrim reuse `CaseStudyOverlay`'s native `<dialog>`
-   pattern (full-viewport dialog, `::backdrop` at the scrim token); its buttons follow
-   `Lightbox.vue`'s circular surface-container styling instead of `CaseStudyOverlay`'s close
-   button, because this overlay shows an arbitrary image over a plain scrim — it has no
+   pattern (full-viewport dialog, `::backdrop` at the scrim token); its buttons are
+   circular tonal IconButtons instead of `CaseStudyOverlay`'s close button, because this overlay shows an arbitrary image over a plain scrim — it has no
    brand tone to key an on-tone color off.
 2. **`src/scripts/image-zoom.ts`** — delegated from the document, same pattern as
    `case-study-overlay.ts`: finds any `[data-zoom-trigger]` element on the page (set by
@@ -963,7 +1046,8 @@ uses the same token (see the home grid note under
 #### ContactForm
 
 Contact form that submits to [Web3Forms](https://web3forms.com) (works on a static host).
-Client-side validation for name/email/message with success + error states.
+Client-side validation for name/email/message with success + error states. The fields are
+outlined `TextField`s; a validation message shows as the field's error text.
 
 **Setup:** replace `ACCESS_KEY` in `ContactForm.vue` with a Web3Forms access key.
 
@@ -979,6 +1063,29 @@ Client-side validation for name/email/message with success + error states.
 
 ```astro
 <ContactForm client:visible />
+```
+
+#### TextField
+
+Dune text field, `outlined` (default) or `filled`, single-line or `multiline`. The label
+rests inside the field and floats when it has focus or a value. Outlined cuts a real notch
+in its border for the floated label (`fieldset` + `legend`), so it works on any
+background. Focus draws the border at `--dune-sys-state-focus-indicator-thickness` in
+primary.
+
+**Props:** `id` (required), `label`, `modelValue` (`v-model`), `variant`, `type`,
+`multiline`, `rows`, `supportingText`, `errorText` (replaces the supporting text, turns the
+field to the error color, sets `aria-invalid`), `required`, `disabled`, `autofocus`. Other
+attributes (`name`, `autocomplete`, …) land on the `<input>` or `<textarea>`.
+
+```vue
+<TextField
+  id="email"
+  v-model="email"
+  label="Email"
+  type="email"
+  :error-text="emailError"
+/>
 ```
 
 #### ContactOverlay
@@ -1001,8 +1108,8 @@ the case-study dialog shell (scrim, close, mobile sheet) on `surface-container`.
 
 #### ThemeToggle
 
-Color mode button that cycles System → Dark → Light. The icon shows the current mode
-(monitor, moon, sun). On the home page it sits in the top-left corner of the page and
+Color mode button that cycles System → Dark → Light. It wraps a tonal `IconButton`
+(`xs`); the icon shows the current mode (monitor, moon, sun). On the home page it sits in the top-left corner of the page and
 scrolls away with it.
 
 **Props:** None
@@ -1018,35 +1125,6 @@ scrolls away with it.
 - Sets `data-theme="light|dark"` on `:root`
 - Dark and Light persist to `localStorage.theme`; System removes the key
 - In System mode, `data-theme` follows `prefers-color-scheme`, including live OS changes
-
-#### Lightbox
-
-Full-screen image viewer with keyboard navigation.
-
-**Props:**
-
-- `images` (array, required) — `Array<{ src: string, alt: string, caption?: string }>`
-
-**Usage:**
-
-```astro
-<Lightbox
-  client:idle
-  images={[
-    { src: "/path/to/image1.jpg", alt: "Image 1", caption: "Caption 1" },
-    { src: "/path/to/image2.jpg", alt: "Image 2" },
-  ]}
-/>
-```
-
-**Features:**
-
-- Click backdrop or press Escape to close
-- Arrow keys for prev/next
-- Image counter (e.g. "2 / 5")
-- Prevents body scroll when open
-
-**Hydration:** Use `client:idle` (defers until page is interactive) or `client:visible` (loads when scrolled into view). Avoid `client:load` unless needed immediately.
 
 ## Adding a New Case Study Page
 
@@ -1102,10 +1180,11 @@ Full-screen image viewer with keyboard navigation.
 | --------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------- |
 | `npm install`                     | Install dependencies                            | Run once after clone                                                              |
 | `npm run tokens`                  | Regenerate tokens from Figma exports            | Runs `tokens:unpack` + `tokens:build`                                             |
-| `npm run dev`                     | Start dev server                                | http://localhost:4321 (no telemetry env var)                                      |
-| `npm run build`                   | Build for production                            | Runs `tokens` first, writes `dist/`, disables Astro telemetry                     |
+| `npm run dev`                     | Start dev server                                | http://localhost:4321. Storybook is proxied at `/dev/`                            |
+| `npm run storybook`               | Storybook by itself                             | http://127.0.0.1:6006/                                                            |
+| `npm run build`                   | Build for production                            | Runs `tokens` first. Storybook is written to `dist/dev` on feature previews only  |
 | `npm run preview`                 | Preview production build                        | Runs after `build`                                                                |
-| `npm run lint`                    | Prettier check + ESLint + Stylelint             | Fix: `npm run format`                                                             |
+| `npm run lint`                    | Prettier, ESLint, Stylelint, story check        | Fix formatting with `npm run format`. A component needs a sibling story           |
 | `npm run check`                   | TypeScript and Astro type check (`astro check`) | Exit 1 on type errors                                                             |
 | `npm run format`                  | Prettier format                                 | Auto-fixes formatting                                                             |
 | `npm run ds:validate`             | Design-system validation                        | Updates backlog, prints counts, exit 0 even with deviations. CI runs this         |
@@ -1173,10 +1252,11 @@ Always run `npm run tokens`, review `git diff src/styles/tokens/`, and run `npm 
 ### Adding New Components
 
 1. Create `.astro` or `.vue` file in `src/components/`
-2. Use **scoped styles** (`<style>` or `<style scoped>`)
-3. Consume **only token variables** for color/spacing/radius/typography
-4. Run `npm run ds:validate` to verify compliance
-5. Update this document's **Component APIs** section with props/slots/usage
+2. Add `Component.stories.ts` beside it (controls for the public props, plus any distinct state). `npm run lint` fails without it. Exempt a file only in `scripts/stories-check.mjs`, with a reason.
+3. Use **scoped styles** (`<style>` or `<style scoped>`)
+4. Consume **only token variables** for color/spacing/radius/typography
+5. Run `npm run ds:validate` to verify compliance
+6. Update this document's **Component APIs** section with props/slots/usage
 
 ### Clearing the Deviations Backlog
 
