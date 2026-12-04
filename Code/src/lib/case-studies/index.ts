@@ -36,11 +36,11 @@ export {
 
 const registry = {
   businessHome,
-  aiPrototypingKit,
-  publicEdSites,
   ciscoCybersecurity,
   autodeskSso,
   chartOfAccounts,
+  aiPrototypingKit,
+  publicEdSites,
 };
 
 /**

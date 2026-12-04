@@ -4,7 +4,7 @@ import hero from "../../assets/case-studies/ai-prototyping-kit/hero.png";
 
 export const aiPrototypingKit = {
   id: "ai-prototyping-kit",
-  tone: "dusk",
+  tone: "ochre",
   title: "AI Prototyping Kit",
   subtitle: "Google | Summer 2026",
   preview:

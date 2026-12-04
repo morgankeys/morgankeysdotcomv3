@@ -4,7 +4,7 @@ import hero from "../../assets/case-studies/autodesk-sso/hero.png";
 
 export const autodeskSso = {
   id: "autodesk-sso",
-  tone: "ochre",
+  tone: "teal",
   title: "Autodesk SSO",
   subtitle: "Autodesk | 2019–2022",
   preview:

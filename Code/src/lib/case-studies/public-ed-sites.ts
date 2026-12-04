@@ -4,7 +4,7 @@ import hero from "../../assets/case-studies/public-ed-sites/hero.png";
 
 export const publicEdSites = {
   id: "public-ed-sites",
-  tone: "teal",
+  tone: "sun",
   title: "Public Ed Sites",
   subtitle: "Boardable | Summer 2025",
   preview:
