@@ -36,7 +36,22 @@ If the tree is clean, skip the commit and continue with what is already on the b
 
 If there is nothing to commit and the branch has no commits beyond its base, stop. Say there is nothing to ship.
 
-## 2. Staging conflict check
+## 2. Experiments check
+
+Experiments never merge (`Agents/context/experiments.md`). Before pushing:
+
+```bash
+cd Code && npm run draft:check -- --base staging
+```
+
+If it lists experiments, stop and tell the user which ones. Offer to delete
+them, or to promote what is worth keeping into real components, before the
+pull request is opened. Do not open a pull request that the check would fail
+unless the user says to, and then say in its summary that the experiments must
+be removed before it merges. Draft-content warnings do not stop the PR; list
+them under a `## Draft content` heading in its body.
+
+## 3. Staging conflict check
 
 ```bash
 git fetch origin
@@ -93,7 +108,7 @@ git merge-tree --write-tree --name-only --messages HEAD origin/<branch>
 
 Skip candidates with no shared paths. If `git fetch` or `gh` fails, say the check did not run. Do not guess.
 
-## 3. Push and open the PR
+## 4. Push and open the PR
 
 ```bash
 git push -u origin HEAD
@@ -120,6 +135,6 @@ EOF
 
 Title matches the commit subject style. Summary is 1–3 bullets. Under Staging conflicts, write `None found.` or one bullet per finding from the check. Test plan is a short checklist for this change.
 
-## 4. Tell the user
+## 5. Tell the user
 
 Reply with the PR URL, then the staging conflict note: none, or each finding with the other PR or branch and the files. Say when something must be sorted out before this can merge onto `staging`.

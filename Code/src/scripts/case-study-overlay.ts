@@ -92,11 +92,22 @@ function leaveRoute(dialog: HTMLDialogElement): void {
   document.title = homeTitle();
 }
 
+/** Draft markup the drafts toggle currently hides. */
+function isHiddenDraft(element: Element): boolean {
+  return (
+    element.hasAttribute("data-draft-only") &&
+    document.documentElement.dataset.drafts === "hidden"
+  );
+}
+
 function open(
   dialog: HTMLDialogElement,
   source: OpenSource,
   trigger?: Element,
 ): void {
+  // A draft study the drafts toggle hides: its route or hash lands on the
+  // home page instead (Agents/context/draft-content.md).
+  if (isHiddenDraft(dialog)) return;
   lockPageScroll();
   // A reopened dialog still holds the last close reason; clear it so an
   // Escape this time isn't reported as that.

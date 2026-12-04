@@ -37,6 +37,8 @@ export interface Props {
    * works as a plain anchor before the script runs (or if it never does).
    */
   overlayId?: string;
+  /** A draft study's card: the drafts toggle shows or hides it. */
+  draft?: boolean;
 }
 
 const {
@@ -49,6 +51,7 @@ const {
   imageAlt = "",
   ctaLabel = "Read more...",
   overlayId,
+  draft = false,
 } = Astro.props;
 
 // The card frame is a fixed 320px wide (`--dune-sys-spacing-breakpoints-min` in
@@ -61,6 +64,7 @@ const CARD_WIDTH = 320;
   class:list={["card", `tone-${tone}`]}
   href={href}
   data-overlay-target={overlayId}
+  data-draft-only={draft || undefined}
 >
   <div class="background">
     <Image

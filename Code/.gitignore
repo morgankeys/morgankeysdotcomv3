@@ -1,7 +1,7 @@
 # Astro production output (gitignored — regenerate with `npm run build`)
 dist/
 
-# Storybook build output (published into dist/dev on feature previews)
+# Storybook build output (dev mode only; never deployed)
 storybook-static/
 
 # deps

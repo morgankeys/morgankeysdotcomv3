@@ -43,6 +43,7 @@ jobs:
 
       # Draft content (Agents/context/draft-content.md): a warning on pull
       # requests into staging, an error on pull requests into main.
+      # Experiments (Agents/context/experiments.md): an error into either.
       - if: github.event_name == 'pull_request'
         run: npm run draft:check -- --base "${{ github.base_ref }}"
 

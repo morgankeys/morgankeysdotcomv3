@@ -38,7 +38,7 @@ npm run build
 | ----------------------- | ------------------------------------------------------------------------------------------- |
 | `npm run dev`           | Start development server (`npm start` is an alias). Storybook is at `/dev/`                 |
 | `npm run storybook`     | Run Storybook on its own at `http://127.0.0.1:6006/`                                        |
-| `npm run build`         | Build for production (runs `tokens` first). Storybook joins `dist/dev` on feature previews  |
+| `npm run build`         | Build for production (runs `tokens` first). Storybook is never built; it is dev-server only |
 | `npm run preview`       | Preview production build locally                                                            |
 | `npm run tokens`        | Regenerate CSS custom properties from Figma tokens                                          |
 | `npm run tokens:unpack` | Unzip the Figma token exports (first half of `tokens`)                                      |

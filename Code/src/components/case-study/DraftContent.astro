@@ -1,0 +1,44 @@
+---
+/**
+ * DraftContent.astro
+ *
+ * Swaps work in progress for what ships in its place. The default slot is
+ * the draft: a long-form body in progress, a section not signed off. The
+ * `published` slot is what staging and production render instead, such as a
+ * lead paragraph and a "Case study in progress" banner. Leave it empty to
+ * render nothing there.
+ *
+ * Draft content (Agents/context/draft-content.md): on the dev server and
+ * feature-branch previews both are built, and the drafts toggle in the
+ * environment badge picks which shows, so a reviewer can check the page as
+ * it will ship. Everywhere else only `published` is built.
+ */
+import { includeDraftContent } from "../../lib/env";
+
+const hasPublished = Astro.slots.has("published");
+---
+
+{
+  includeDraftContent ? (
+    <>
+      <div class="draft-content" data-component="DraftContent" data-draft-only>
+        <slot />
+      </div>
+      {hasPublished && (
+        <div class="draft-content" data-published-only>
+          <slot name="published" />
+        </div>
+      )}
+    </>
+  ) : (
+    <slot name="published" />
+  )
+}
+
+<style>
+  /* The wrappers only carry the toggle's attributes; they take no part in
+     layout, so the slotted blocks keep their place in the parent's flow. */
+  .draft-content {
+    display: contents;
+  }
+</style>
