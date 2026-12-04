@@ -16,6 +16,14 @@ The same two Figma files are listed for humans in
 - **Design library** — core styles; tokens are exported from here:
   [M3 Design Kit — DUNE](https://www.figma.com/design/2EI2pZLDxPwfU599jMX3F0/M3-Design-Kit----DUNE-?node-id=49823-12141)
 
+**When Dune and the code disagree, flag it; don't assume either side is right.** Sometimes
+Dune is behind the site, sometimes the code has drifted from Dune. Treat a mismatch like any
+other deviation: either fix it in the same change (in the code, or in Dune if the code is
+right), or log it in the [Dune mismatches](../../Docs/Design%20system/README.md#dune-mismatches)
+list so it isn't lost. The validator's deviations backlog is generated and only covers what
+the validator can detect, so component-level mismatches go in that hand-kept list instead.
+Say which side you think is right and why; the repo owner makes the call.
+
 ## Styling Rules
 
 **Scoped styles only.** All component styling must live in scoped `<style>` blocks. No
@@ -29,6 +37,10 @@ generated token files:
 - **Typography**: `--dune-sys-typescale-*` (font-size, line-height, letter-spacing, weight,
   font-family)
 - **Shape**: `--dune-sys-shape-corner-*` (border-radius)
+- **Focus indicator**: `outline: var(--dune-sys-state-focus-indicator-thickness) solid
+  var(--dune-sys-color-secondary)` with `outline-offset:
+  var(--dune-sys-state-focus-indicator-outer-offset)`, on `:focus-visible`. Never hard-code
+  the 3px / 2px.
 - **Spacing**: `--dune-sys-spacing-*` (editorial spacing only — byline-to-body,
   body-to-section, etc.)
 - **Font families**: `--md-ref-font-brand|plain|mono`
@@ -155,8 +167,14 @@ arrows) with their props; static Astro renders do not appear there.
 **Pressed flash (label buttons).** `Button.vue` uses a CSS-only pressed effect: the clipped
 state span's `::after` pseudo-element carries the variant's `-opacity-10` state-layer token.
 On `:active` it snaps to full opacity (`transition-duration: 0s`) and fades out over 375ms
-when released. Under `prefers-reduced-motion`, skip the corner-radius morph but keep the
-flash. An optional pointer-origin ripple (Piece 6) would layer on top later.
+when released, and the pointer-origin ripple (`scripts/button-ripple.ts`) layers on top.
+Under `prefers-reduced-motion` the ripple is skipped and the flash stays.
+
+**No pressed shape morph.** Pressing a Button or IconButton never changes its corner
+radius; the press reads through the state layer, flash, and ripple only. Material 3
+Expressive morphs corners on press, and this system deliberately does not (Dune's Figma
+components match). A toggle IconButton still changes shape when its `selected` state
+flips; that is a state, not a press.
 
 **Touch targets (label buttons).** `xs` and `sm` buttons render at 32px and 40px height but
 include a transparent absolutely-positioned span at least 48px tall, centered on the root.

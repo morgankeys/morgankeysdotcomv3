@@ -20,3 +20,14 @@ stay fixed. Shape remains Baseline-only because Material 3's corner-radius scale
 responsive. Before exporting Typescale, run the line-height recompute script in that folder
 through Figma MCP. After a new export, regenerate CSS with `npm run tokens` in `Code/` (see
 [`Agents/skills/design-tokens/SKILL.md`](../../Agents/skills/design-tokens/SKILL.md)).
+
+## Dune mismatches
+
+Places where a Dune Figma component and the code disagree, logged instead of fixed. Each
+entry says which side is thought to be right; remove it once Dune or the code is updated.
+Unlike [`deviations-backlog.md`](deviations-backlog.md), this list is written by hand,
+because the validator can't see component-level differences.
+
+- **Text field error border** — the code keeps an invalid field's border at 1px until it is
+  focused (Material 3's rule); Dune's Error variant shows 3px. Undecided; leaning toward
+  the code.

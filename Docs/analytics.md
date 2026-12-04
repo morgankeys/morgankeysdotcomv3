@@ -55,7 +55,7 @@ Google's terms forbid it.
 ## Event catalog
 
 `placement` is where a click happened: a section (`carousel`, `sidebar`,
-`decks`, `demos`, `background`, `earlier_work`, `contact`) or the id of the
+`demos`, `background`, `earlier_work`, `contact`) or the id of the
 overlay it was in (for example `chart-of-accounts`). It is `url` when an
 overlay was opened from the address bar, or by Back or Forward.
 
@@ -80,13 +80,13 @@ ones that land on a route.
 
 ### Links
 
-| Event            | Extra parameters                     | Matched by                                             |
-| ---------------- | ------------------------------------ | ------------------------------------------------------ |
-| `resume_open`    | —                                    | `docs.google.com/document/…`                           |
-| `deck_open`      | —                                    | `figma.com/deck/…`                                     |
-| `prototype_open` | —                                    | `figma.com/make/…` or `/proto/…`                       |
-| `social_click`   | `network`                            | GitHub, LinkedIn, X, Substack, Threads                 |
-| `link_click`     | `link_type` (`outbound` / `in_page`) | Anything else, for example the patent link or `#demos` |
+| Event            | Extra parameters                     | Matched by                                                 |
+| ---------------- | ------------------------------------ | ---------------------------------------------------------- |
+| `resume_open`    | —                                    | `/resume.pdf` or `github.com/morgankeys/markdown-resume/…` |
+| `deck_open`      | —                                    | `figma.com/deck/…`                                         |
+| `prototype_open` | —                                    | `figma.com/make/…` or `/proto/…`                           |
+| `social_click`   | `network`                            | GitHub, LinkedIn, X, Substack, Threads                     |
+| `link_click`     | `link_type` (`outbound` / `in_page`) | Anything else, for example the patent link or `#demos`     |
 
 All of these also carry `link_text`, `link_url` (with the query string
 removed), and `placement`. Middle-clicks count as well.

@@ -109,6 +109,13 @@ StyleDictionary.registerTransform({
   transform: (t) => `dune-sys-shape-${kebabPath(t.path)}`,
 });
 StyleDictionary.registerTransform({
+  name: "name/md-state",
+  type: "name",
+  // Focus indicator/Thickness -> dune-sys-state-focus-indicator-thickness
+  // (M3: md.sys.state.focus-indicator.thickness).
+  transform: (t) => `dune-sys-state-${kebabPath(t.path)}`,
+});
+StyleDictionary.registerTransform({
   name: "name/md-spacing",
   type: "name",
   transform: (t) => {
@@ -159,7 +166,7 @@ StyleDictionary.registerTransform({
   },
 });
 
-// Shape + spacing: plain numbers -> px.
+// Shape, state, and spacing: plain numbers -> px.
 StyleDictionary.registerTransform({
   name: "value/px",
   type: "value",
@@ -200,7 +207,8 @@ async function transformTokens(source, transforms) {
 /** Render a list of transformed tokens as a CSS custom-property block. */
 function renderBlock(tokens, selector) {
   const lines = tokens.map((t) => `  --${t.name}: ${t.$value};`);
-  return `${selector} {\n${lines.join("\n")}\n}\n`;
+  const selectors = Array.isArray(selector) ? selector.join(",\n") : selector;
+  return `${selectors} {\n${lines.join("\n")}\n}\n`;
 }
 
 /** Render declarations inside a viewport media query. */
@@ -351,6 +359,10 @@ function validateResponsiveUiSpacing(tokens, modeName) {
   }
 }
 
+// Dark selectors also match `[data-theme="dark"]` on any element, so a
+// subtree (a dialog over a black scrim, say) can opt into dark tokens while
+// the page stays light. The dark contrast blocks follow the same pattern, with
+// `data-contrast` read from :root.
 const COLOR_MODES = [
   { file: "Light.tokens.json", selector: ":root" },
   {
@@ -361,14 +373,23 @@ const COLOR_MODES = [
     file: "Light High Contrast.tokens.json",
     selector: ':root[data-contrast="high"]',
   },
-  { file: "Dark.tokens.json", selector: ':root[data-theme="dark"]' },
+  {
+    file: "Dark.tokens.json",
+    selector: [':root[data-theme="dark"]', '[data-theme="dark"]'],
+  },
   {
     file: "Dark Medium Contrast.tokens.json",
-    selector: ':root[data-theme="dark"][data-contrast="medium"]',
+    selector: [
+      ':root[data-theme="dark"][data-contrast="medium"]',
+      ':root[data-contrast="medium"] [data-theme="dark"]',
+    ],
   },
   {
     file: "Dark High Contrast.tokens.json",
-    selector: ':root[data-theme="dark"][data-contrast="high"]',
+    selector: [
+      ':root[data-theme="dark"][data-contrast="high"]',
+      ':root[data-contrast="high"] [data-theme="dark"]',
+    ],
   },
 ];
 
@@ -389,6 +410,21 @@ const hasAlphaChannel = (value) =>
   /\/\s*[\d.]+\s*\)/.test(value) ||
   /rgba\(/i.test(value) ||
   /^#[0-9a-f]{8}$/i.test(value);
+
+/**
+ * Source alpha for a color token. Figma exports aliased colors as DTCG
+ * references ("{Palettes.Primary 40}"), so follow the reference chain to the
+ * token that holds the literal color before reading its alpha.
+ */
+function sourceAlpha(token, byPath) {
+  let value = token.original?.$value;
+  for (let hops = 0; typeof value === "string" && hops < 10; hops++) {
+    const ref = value.match(/^\{(.+)\}$/);
+    if (!ref) return undefined;
+    value = byPath.get(ref[1])?.original?.$value;
+  }
+  return typeof value?.alpha === "number" ? value.alpha : undefined;
+}
 
 // ---------------------------------------------------------------------------
 // Build
@@ -415,8 +451,9 @@ async function main() {
       "color/opacity-safe",
     ]);
 
+    const byPath = new Map(tokens.map((t) => [t.path.join("."), t]));
     for (const t of tokens) {
-      const origAlpha = t.original?.$value?.alpha;
+      const origAlpha = sourceAlpha(t, byPath);
       if (typeof origAlpha === "number" && origAlpha < 1) {
         alphaTokenCount++;
         if (!hasAlphaChannel(String(t.$value))) {
@@ -473,7 +510,7 @@ async function main() {
     HEADER + typescaleBlocks.join("\n"),
   );
 
-  // ---- Shape / Spacing / Font -----------------------------------------------
+  // ---- Shape / State / Spacing / Font -----------------------------------------------
   const shape = await transformTokens(
     resolve(UNPACKED, "Shape", "Baseline.tokens.json"),
     ["name/md-shape", "value/px"],
@@ -481,6 +518,15 @@ async function main() {
   writeFileSync(
     resolve(OUT, "_shape.css"),
     HEADER + renderBlock(shape, ":root"),
+  );
+
+  const state = await transformTokens(
+    resolve(UNPACKED, "State", "Baseline.tokens.json"),
+    ["name/md-state", "value/px"],
+  );
+  writeFileSync(
+    resolve(OUT, "_state.css"),
+    HEADER + renderBlock(state, ":root"),
   );
 
   const spacingBlocks = [];
@@ -533,14 +579,21 @@ async function main() {
   // ---- index.css (the single global variables file) -------------------------
   const index =
     HEADER +
-    ["_color.css", "_typescale.css", "_shape.css", "_spacing.css", "_font.css"]
+    [
+      "_color.css",
+      "_typescale.css",
+      "_shape.css",
+      "_state.css",
+      "_spacing.css",
+      "_font.css",
+    ]
       .map((f) => `@import './${f}';`)
       .join("\n") +
     "\n";
   writeFileSync(resolve(OUT, "index.css"), index);
 
   console.log(
-    `[tokens:build] wrote ${OUT}/{_color,_typescale,_shape,_spacing,_font,index}.css\n` +
+    `[tokens:build] wrote ${OUT}/{_color,_typescale,_shape,_state,_spacing,_font,index}.css\n` +
       `[tokens:build] color modes: ${COLOR_MODES.length}; opacity-bearing vars verified: ${alphaTokenCount} (guard passed)\n` +
       `[tokens:build] type modes: ${TYPESCALE_MODES.length}; responsive declarations verified: ${responsiveTokenCount} (line-height guards passed)\n` +
       `[tokens:build] spacing modes: ${SPACING_MODES.length}; responsive declarations verified: ${responsiveSpacingTokenCount} (UI ramp guard passed)`,
