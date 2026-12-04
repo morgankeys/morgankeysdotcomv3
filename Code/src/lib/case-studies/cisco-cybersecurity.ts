@@ -5,7 +5,7 @@ import hero from "../../assets/case-studies/cisco-cybersecurity/hero.png";
 export const ciscoCybersecurity = {
   id: "cisco-xdr",
   aliases: ["cisco-cybersecurity"],
-  tone: "rust",
+  tone: "dusk",
   title: "Cisco XDR",
   subtitle: "DesignMap | 2022",
   preview:

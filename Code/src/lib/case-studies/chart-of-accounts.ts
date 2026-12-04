@@ -4,7 +4,7 @@ import hero from "../../assets/case-studies/opengov-coa/hero.png";
 
 export const chartOfAccounts = {
   id: "chart-of-accounts",
-  tone: "sun",
+  tone: "rust",
   title: "Chart of Accounts",
   subtitle: "OpenGov | 2016",
   preview:
