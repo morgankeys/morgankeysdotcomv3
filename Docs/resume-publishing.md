@@ -8,45 +8,31 @@ downloading it, under the filename `mkeys_resume.pdf`.
 The site doesn't fetch anything from markdown-resume, so that repo can be
 private. The resume on the site changes only when a new copy is committed here.
 
-## Updating the resume
+## Keeping it current
 
-1. Publish the resume in markdown-resume as usual.
-2. Copy the published PDF over `Code/public/resume.pdf`. Keep that filename,
-   whatever the published file is called.
-3. Commit it on a feature branch, open a pull request into `staging`, then
-   promote `staging` to `main` as usual ([`github.md`](github.md)).
-4. Check `/resume.pdf` on the preview or the live site.
+Agents keep the copy current. Before opening any pull request, the agent runs
+`Agents/skills/pr/resume-check.sh --update` (step 2 of
+[`Agents/skills/pr/SKILL.md`](../Agents/skills/pr/SKILL.md)). The script
+compares `Code/public/resume.pdf` with the newest PDF in markdown-resume's
+`Published/Design/` on `main`, where newest means the last file name in
+version order, so `mkeys_resume_2027.pdf` beats `mkeys_resume_2026.pdf`. If
+the copy is outdated, the script downloads the newest PDF, and the agent
+commits it on its own as `Update resume to <file name>`. The pull request's
+Resume section says what happened.
 
-## Resume check
+The script uses the `gh` CLI's own login, so no token or CI is involved. On
+your machine, `gh` reaches markdown-resume with your account even when it's
+private. A cloud session needs markdown-resume added to the session first; the
+agent does that when the check can't reach it.
 
-The **Resume check** workflow (`.github/workflows/resume-check.yml`) compares
-`Code/public/resume.pdf` with the newest PDF in markdown-resume's
-`Published/Design/` on `main`. "Newest" is the last file name in version
-order, so `mkeys_resume_2027.pdf` beats `mkeys_resume_2026.pdf`. It compares
-git hashes through the GitHub API, so it works while markdown-resume is
-private and downloads nothing.
+To check or update by hand, run from anywhere in this repo:
 
-| When it runs                     | If the copy is outdated               |
-| -------------------------------- | ------------------------------------- |
-| Pull requests, pushes to staging | A warning on the run; CI still passes |
-| Daily, and when run by hand      | The run fails, and GitHub emails you  |
+```bash
+bash Agents/skills/pr/resume-check.sh            # check only
+bash Agents/skills/pr/resume-check.sh --update   # copy the newest PDF in
+```
 
-The scheduled run uses the workflow on `main`, so it starts once this
-workflow reaches `main`. To run it by hand: **Actions > Resume check > Run
-workflow**.
-
-### Setup
-
-The check reads markdown-resume with a token stored in this repo.
-
-1. In GitHub, open **Settings > Developer settings > Personal access tokens >
-   Fine-grained tokens > Generate new token**.
-2. Repository access: **Only select repositories**, then `markdown-resume`.
-3. Repository permissions: **Contents: Read-only**. Leave everything else at
-   No access.
-4. Set an expiration and note the date to renew it.
-5. In this repo, open **Settings > Secrets and variables > Actions** and add a
-   repository secret named `RESUME_REPO_TOKEN` with the token as its value.
-
-Until the secret exists, or after the token expires, pull request runs warn
-that the check was skipped, and the daily run fails.
+To ship only a new resume, ask an agent to open a pull request, or run the
+script yourself, commit the PDF on a feature branch, and open a pull request
+into `staging`. Then promote `staging` to `main` as usual
+([`github.md`](github.md)).

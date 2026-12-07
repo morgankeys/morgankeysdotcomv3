@@ -63,7 +63,7 @@ git push -u origin HEAD
 
 Push only the feature branch. Never push to `main` or `staging`, and never force-push them. After rebasing your own feature branch onto `staging`, push it with `git push --force-with-lease`.
 
-Do not run `gh pr create` or open a pull request any other way unless the user asks in that turn. Invoking `/pr` is that ask — follow [`Agents/skills/pr/SKILL.md`](../skills/pr/SKILL.md). Without `/pr`, report the branch name and the commits so the user can review or open the pull request.
+Do not run `gh pr create` or open a pull request any other way unless the user asks in that turn. Whenever you do open one, by `/pr` or otherwise, run its resume check first (step 2 of the skill): `Code/public/resume.pdf` must match the newest published resume. Invoking `/pr` is that ask — follow [`Agents/skills/pr/SKILL.md`](../skills/pr/SKILL.md). Without `/pr`, report the branch name and the commits so the user can review or open the pull request.
 
 ## Two chats editing at once
 

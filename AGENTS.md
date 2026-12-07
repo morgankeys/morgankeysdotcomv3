@@ -41,7 +41,7 @@ Load deep context **on demand** to reduce token costs. Use this routing table:
 | Understanding token conventions or the opacity transform | `Agents/context/design-tokens.md` |
 | Quick commands or getting started | `Code/README.md` |
 | Deploying, the development/preview/staging/production stages, or the environment badge | `Docs/deployment.md` |
-| The resume PDF at `/resume.pdf`, or updating it | `Docs/resume-publishing.md` |
+| The resume PDF at `/resume.pdf`, updating it, or the resume check before a pull request | `Docs/resume-publishing.md` |
 | Google Analytics, tracking events, or adding interactive UI that should be measured | `Docs/analytics.md` |
 | Repo settings, merge methods, promoting `staging` to `main`, a diverged `main` and `staging`, or branch cleanup | `Docs/github.md` |
 | A case study in progress, placeholder images, `DraftNote`s, Storybook stories, `/dev/`, or a draft-check warning | `Agents/context/draft-content.md` |
