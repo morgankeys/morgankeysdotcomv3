@@ -1,4 +1,5 @@
 // @ts-check
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import vue from "@astrojs/vue";
 import sitemap from "@astrojs/sitemap";
@@ -7,6 +8,7 @@ import {
   isFeaturePreviewBuild,
   isVercelBuild,
 } from "./src/lib/deploy-stage.mjs";
+import { listExperiments } from "./src/lib/experiments.mjs";
 import { startStorybookProxy } from "./scripts/storybook-dev.mjs";
 
 // Static-first portfolio. Output stays inside Code/ (`dist/`) so Vercel can use
@@ -17,7 +19,7 @@ import { startStorybookProxy } from "./scripts/storybook-dev.mjs";
 // so canonical URLs and the generated sitemap never advertise the wrong host.
 const site = process.env.PUBLIC_SITE_URL ?? "https://morgankeys.com";
 
-// Where this build runs: a feature-branch preview (drafts shown), the host,
+// Where this build runs: a feature-branch preview (drafts built), the host,
 // and the branch. They drive draft content and the environment badge; see
 // src/lib/deploy-stage.mjs.
 const featurePreview = isFeaturePreviewBuild(process.env);
@@ -25,14 +27,14 @@ const deployHost = isVercelBuild(process.env) ? "vercel" : "other";
 const deployBranch = detectBranch(process.env);
 
 /**
- * Fails any staging, production, or local build that emits a page under /dev/.
+ * Fails a build that emits pages it must not deploy:
  *
- * Specimen and sandbox pages belong in src/pages/dev/ as dynamic routes whose
- * getStaticPaths returns nothing unless `showDraftContent` (src/lib/env.ts).
- * They build only under `astro dev` and on feature-branch previews. A static
- * page in that folder would build everywhere, so this guard catches it on
- * every build that is not a feature-branch preview: local, CI, staging, and
- * production. See Agents/context/draft-content.md.
+ *  - `/dev/`: the Storybook catalog. Dev mode only, served by `astro dev`;
+ *    no static build has it. A page in src/pages/dev/ would build everywhere.
+ *  - `/experiments/`: throwaway pages from src/experiments/. Only a
+ *    feature-branch preview builds them (experimentRoutes below).
+ *
+ * See Agents/context/draft-content.md and Agents/context/experiments.md.
  *
  * @returns {import("astro").AstroIntegration}
  */
@@ -41,16 +43,52 @@ function devOnlyPagesGuard() {
     name: "dev-only-pages-guard",
     hooks: {
       "astro:build:done": ({ pages }) => {
-        const leaked = pages
-          .map(({ pathname }) => `/${pathname}`)
-          .filter((path) => path === "/dev/" || path.startsWith("/dev/"));
-        if (leaked.length > 0 && !featurePreview) {
+        const paths = pages.map(({ pathname }) => `/${pathname}`);
+        const under = (/** @type {string} */ prefix) =>
+          paths.filter((path) => path.startsWith(prefix));
+
+        const dev = under("/dev/");
+        if (dev.length > 0) {
           throw new Error(
-            `Dev-only pages were built for deployment: ${leaked.join(", ")}. ` +
-              "Pages under src/pages/dev/ must be dynamic routes whose " +
-              "getStaticPaths returns [] unless showDraftContent. " +
+            `Dev-mode pages were built for deployment: ${dev.join(", ")}. ` +
+              "/dev/ is the Storybook catalog, served by the dev server " +
+              "only. Add a story beside the component instead of a page. " +
               "See Agents/context/draft-content.md.",
           );
+        }
+
+        const experiments = under("/experiments/");
+        if (experiments.length > 0 && !featurePreview) {
+          throw new Error(
+            `Experiments were built for deployment: ${experiments.join(", ")}. ` +
+              "Experiments live in src/experiments/ and build on the dev " +
+              "server and feature-branch previews only. " +
+              "See Agents/context/experiments.md.",
+          );
+        }
+      },
+    },
+  };
+}
+
+/**
+ * Serves each `.astro` file directly in src/experiments/ at
+ * `/experiments/<name>/`, under `astro dev` and on feature-branch previews.
+ * Every other build leaves them out, so an experiment cannot reach staging
+ * or production even before the draft check blocks its pull request.
+ *
+ * @returns {import("astro").AstroIntegration}
+ */
+function experimentRoutes() {
+  return {
+    name: "experiment-routes",
+    hooks: {
+      "astro:config:setup": ({ command, config, injectRoute }) => {
+        if (command !== "dev" && !featurePreview) return;
+        for (const { pattern, entrypoint } of listExperiments(
+          fileURLToPath(config.root),
+        )) {
+          injectRoute({ pattern, entrypoint, prerender: true });
         }
       },
     },
@@ -90,8 +128,8 @@ function devImageNoCache() {
 }
 
 /**
- * Serves Storybook at /dev/ during `astro dev`. The static build publishes
- * that same path only on feature-branch previews (scripts/build-storybook-dev.mjs).
+ * Serves Storybook at /dev/ during `astro dev`: dev mode. No static build
+ * publishes it, previews included.
  *
  * @returns {import("astro").AstroIntegration}
  */
@@ -131,8 +169,16 @@ export default defineConfig({
   outDir: "dist",
   integrations: [
     vue(),
-    // Feature-branch previews build /dev/ pages; they never belong in a sitemap.
-    sitemap({ filter: (page) => !new URL(page).pathname.startsWith("/dev/") }),
+    // Feature-branch previews build experiments; they never belong in a sitemap.
+    sitemap({
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return (
+          !pathname.startsWith("/dev/") && !pathname.startsWith("/experiments/")
+        );
+      },
+    }),
+    experimentRoutes(),
     devOnlyPagesGuard(),
     storybookDev(),
     devImageNoCache(),

@@ -6,14 +6,15 @@
  * answer, a fact to confirm, a line to add. Sits in the body flow like a
  * paragraph, outlined in dashes so it never reads as finished copy.
  *
- * Draft content (Agents/context/draft-content.md): it renders on the dev
- * server and on feature-branch previews only. A draft body already sits
- * behind that check; as a second guard, this component checks it too, so a
- * note left behind in a shipped study cannot reach staging or production.
+ * Draft content (Agents/context/draft-content.md): it is built on the dev
+ * server and on feature-branch previews only, and there the drafts toggle
+ * shows or hides it. A draft body already sits behind that check; as a
+ * second guard, this component checks it too, so a note left behind in a
+ * shipped study cannot reach staging or production.
  *
  * Colors inherit the overlay tone's foreground, like the copy around it.
  */
-import { showDraftContent } from "../../lib/env";
+import { includeDraftContent } from "../../lib/env";
 
 interface Props {
   /** Short label before the note, e.g. "Open item" or "Confirm". */
@@ -22,12 +23,16 @@ interface Props {
 }
 
 const { label = "Open item", class: className } = Astro.props;
-const show = showDraftContent;
+const show = includeDraftContent;
 ---
 
 {
   show && (
-    <aside class:list={["draft-note", className]} data-component="DraftNote">
+    <aside
+      class:list={["draft-note", className]}
+      data-component="DraftNote"
+      data-draft-only
+    >
       <p class="label">{label}</p>
       <div class="body">
         <slot />

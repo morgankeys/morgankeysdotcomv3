@@ -38,8 +38,10 @@ export interface Props {
   id: string;
   /** Former ids; a URL hash naming one still opens this overlay. */
   aliases?: string[];
-  /** Renders nothing: the study is a draft this build hides. */
+  /** Renders nothing: the study is a draft this build leaves out. */
   hidden?: boolean;
+  /** A draft study's overlay: the drafts toggle shows or hides it. */
+  draft?: boolean;
   tone: CardTone;
   title: string;
   /** Company and date, e.g. "Boardable | Summer 2025". */
@@ -61,6 +63,7 @@ const {
   id,
   aliases,
   hidden = false,
+  draft = false,
   tone,
   title,
   subtitle,
@@ -90,6 +93,7 @@ const heroStyle = cropStyle(crop);
       data-route={studyPath(id)}
       data-route-title={pageTitle(title)}
       data-route-aliases={aliases?.join(" ")}
+      data-draft-only={draft || undefined}
     >
       <div class="hero" aria-hidden={imageAlt ? undefined : "true"}>
         <Image

@@ -11,7 +11,7 @@
  * rather than in the components because Astro components cannot export values.
  */
 import type { CaseStudyMeta } from "./types";
-import { showDraftContent } from "../env";
+import { includeDraftContent } from "../env";
 import { businessHome } from "./business-home";
 import { aiPrototypingKit } from "./ai-prototyping-kit";
 import { publicEdSites } from "./public-ed-sites";
@@ -44,11 +44,12 @@ const registry = {
 };
 
 /**
- * Whether this build shows `study`. A study marked `draft` shows only where
- * draft content does (the dev server and feature-branch previews).
+ * Whether this build includes `study`. A study marked `draft` is built only
+ * where draft content is (the dev server and feature-branch previews), and
+ * there the drafts toggle shows or hides its card and overlay.
  */
 export function isStudyVisible(study: CaseStudyMeta): boolean {
-  return !study.draft || showDraftContent;
+  return !study.draft || includeDraftContent;
 }
 
 /**
@@ -90,6 +91,7 @@ export function toCarouselCard(study: CaseStudyMeta) {
     // loads, or if it never does, and lets it open in a new tab.
     href: studyPath(study.id),
     overlayId: study.id,
+    draft: study.draft,
     image: study.card.image,
     imageAlt: study.card.alt,
   };
@@ -101,6 +103,7 @@ export function toOverlayProps(study: CaseStudyMeta) {
     id: study.id,
     aliases: study.aliases,
     hidden: !isStudyVisible(study),
+    draft: study.draft,
     tone: study.tone,
     title: study.title,
     subtitle: study.subtitle,

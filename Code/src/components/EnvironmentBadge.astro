@@ -8,12 +8,48 @@
  * a production build served elsewhere. The live site has no badge. The text
  * comes from `environmentBadge` in src/lib/env.ts.
  *
- * Fixed to the top-right corner and non-interactive, to stay clear of page
- * content and never swallow a click. A long branch name is cut with an
- * ellipsis; the full text stays in the title and accessible name.
+ * Where draft content is built (the dev server and feature-branch previews),
+ * the pill holds a Drafts switch. It shows or hides everything marked
+ * `data-draft-only` (and the reverse for `data-published-only`), remembers
+ * the choice in localStorage, and reloads so the carousel and overlay routes
+ * pick it up. BaseLayout applies the stored choice before first paint. In
+ * dev mode (the dev server) it also links the Storybook catalog at /dev/.
+ * See Agents/context/draft-content.md.
+ *
+ * Fixed to the top-right corner. The pill lets clicks through to the page;
+ * only its controls take them. A long branch name is cut with an ellipsis;
+ * the full text stays in the title and accessible name.
  */
 
-import { deployStage, environmentBadge } from "../lib/env";
+import {
+  deployStage,
+  environmentBadge,
+  includeDraftContent,
+  isDevMode,
+  DRAFTS_STORAGE_KEY,
+} from "../lib/env";
+
+const toggleScript = `
+  (() => {
+    const root = document.documentElement;
+    for (const toggle of document.querySelectorAll("[data-drafts-toggle]")) {
+      toggle.setAttribute("aria-checked", String(root.dataset.drafts !== "hidden"));
+      toggle.addEventListener("click", () => {
+        const hide = root.dataset.drafts !== "hidden";
+        root.dataset.drafts = hide ? "hidden" : "shown";
+        try {
+          localStorage.setItem(${JSON.stringify(DRAFTS_STORAGE_KEY)}, hide ? "hidden" : "shown");
+        } catch {
+          // Storage blocked: keep the change for this page view only.
+          toggle.setAttribute("aria-checked", String(!hide));
+          return;
+        }
+        // Reload so the carousel and overlay routes count the change.
+        window.location.reload();
+      });
+    }
+  })();
+`;
 ---
 
 {
@@ -22,12 +58,41 @@ import { deployStage, environmentBadge } from "../lib/env";
       class="environment-badge"
       data-component="EnvironmentBadge"
       data-stage={deployStage}
-      role="status"
-      aria-label={`Environment: ${environmentBadge}`}
-      title={environmentBadge}
     >
-      {environmentBadge}
+      <span
+        class="label"
+        role="status"
+        aria-label={`Environment: ${environmentBadge}`}
+        title={environmentBadge}
+      >
+        {environmentBadge}
+      </span>
+      {includeDraftContent && (
+        <button
+          type="button"
+          class="control"
+          role="switch"
+          aria-checked="true"
+          title="Show or hide draft content"
+          data-drafts-toggle
+        >
+          Drafts
+        </button>
+      )}
+      {isDevMode && (
+        <a class="control" href="/dev/" target="_blank" rel="noopener">
+          Storybook
+        </a>
+      )}
     </div>
+  )
+}
+
+{
+  /* Inline and only where drafts are built, so staging and production ship
+     no toggle code. */
+  environmentBadge && includeDraftContent && (
+    <script is:inline set:html={toggleScript} />
   )
 }
 
@@ -36,10 +101,10 @@ import { deployStage, environmentBadge } from "../lib/env";
     position: fixed;
     top: var(--dune-sys-spacing-ui-md);
     right: var(--dune-sys-spacing-ui-md);
+    display: flex;
+    align-items: center;
+    gap: var(--dune-sys-spacing-ui-xs);
     max-width: calc(100vw - 2 * var(--dune-sys-spacing-ui-md));
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     z-index: 9999;
     padding: var(--dune-sys-spacing-ui-xs) var(--dune-sys-spacing-ui-md);
     border-radius: var(--dune-sys-shape-corner-full);
@@ -52,5 +117,37 @@ import { deployStage, environmentBadge } from "../lib/env";
     line-height: var(--dune-sys-typescale-label-medium-line-height);
     letter-spacing: var(--dune-sys-typescale-label-medium-tracking);
     pointer-events: none;
+  }
+
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .control {
+    flex: none;
+    padding: 0 var(--dune-sys-spacing-ui-sm);
+    border: 1px solid var(--dune-sys-color-outline-variant);
+    border-radius: var(--dune-sys-shape-corner-full);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .control[aria-checked="true"] {
+    border-color: var(--dune-sys-color-secondary-container);
+    background-color: var(--dune-sys-color-secondary-container);
+    color: var(--dune-sys-color-on-secondary-container);
+  }
+
+  .control:focus-visible {
+    outline: 2px solid var(--dune-sys-color-primary);
+    outline-offset: 2px;
   }
 </style>

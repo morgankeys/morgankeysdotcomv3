@@ -53,16 +53,19 @@ function syncCompact(event: MediaQueryListEvent) {
  * single `<astro-slot>` (rendered with `display: contents`), so the slides are
  * that wrapper's children, not the track's direct children. Unwrap it when
  * present; otherwise fall back to the track's direct children.
+ *
+ * A slide that is not displayed, such as a draft study's card while the
+ * drafts toggle hides drafts, is not counted.
  */
 function getSlides(): HTMLElement[] {
   if (!track.value) return [];
 
-  const children = Array.from(track.value.children) as HTMLElement[];
+  let children = Array.from(track.value.children) as HTMLElement[];
   if (children.length === 1 && children[0].tagName === "ASTRO-SLOT") {
-    return Array.from(children[0].children) as HTMLElement[];
+    children = Array.from(children[0].children) as HTMLElement[];
   }
 
-  return children;
+  return children.filter((slide) => slide.getClientRects().length > 0);
 }
 
 /**

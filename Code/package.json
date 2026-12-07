@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "npm run tokens && ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/build-storybook-dev.mjs",
+    "build": "npm run tokens && ASTRO_TELEMETRY_DISABLED=1 astro build",
     "storybook": "storybook dev --port 6006 --host 127.0.0.1 --ci --no-open --disable-telemetry",
     "preview": "astro preview",
     "astro": "astro",

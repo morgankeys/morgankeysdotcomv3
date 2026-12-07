@@ -33,6 +33,8 @@ const EXEMPT = {
   "HomePage.astro": "Page composition, not a reusable component.",
   // Injects the analytics tag. Nothing to look at.
   "GoogleAnalytics.astro": "No visible UI.",
+  // Applies the stored drafts toggle before first paint. Nothing to look at.
+  "DraftsInit.astro": "No visible UI.",
 };
 
 /** @param {string} dir @returns {AsyncGenerator<string>} */

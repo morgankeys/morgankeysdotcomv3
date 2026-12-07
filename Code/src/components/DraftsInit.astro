@@ -1,0 +1,26 @@
+---
+/**
+ * DraftsInit.astro
+ *
+ * Goes in <head>. Where draft content is built (the dev server and
+ * feature-branch previews), it sets `data-drafts` on <html> from the drafts
+ * toggle's stored choice before first paint, so hidden drafts never flash.
+ * Renders nothing anywhere else. The toggle itself is in EnvironmentBadge;
+ * the rules it drives are in src/styles/global.css.
+ * See Agents/context/draft-content.md.
+ */
+import { DRAFTS_STORAGE_KEY, includeDraftContent } from "../lib/env";
+
+const script = `
+  try {
+    document.documentElement.dataset.drafts =
+      localStorage.getItem(${JSON.stringify(DRAFTS_STORAGE_KEY)}) === "hidden"
+        ? "hidden"
+        : "shown";
+  } catch {
+    document.documentElement.dataset.drafts = "shown";
+  }
+`;
+---
+
+{includeDraftContent && <script is:inline set:html={script} />}
