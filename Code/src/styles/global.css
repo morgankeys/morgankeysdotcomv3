@@ -29,6 +29,19 @@
     0 6px 10px 4px rgb(0 0 0 / 15%), 0 2px 3px 0 rgb(0 0 0 / 30%);
 }
 
+/* -------------------------------------------------------- draft content --- */
+
+/*
+ * The drafts toggle (EnvironmentBadge) sets data-drafts on <html> where draft
+ * content is built: the dev server and feature-branch previews. Staging and
+ * production never build draft markup, so these rules never match there.
+ * See Agents/context/draft-content.md.
+ */
+html[data-drafts="hidden"] [data-draft-only],
+html[data-drafts="shown"] [data-published-only] {
+  display: none !important;
+}
+
 /* ---------------------------------------------------------------- reset --- */
 
 *,

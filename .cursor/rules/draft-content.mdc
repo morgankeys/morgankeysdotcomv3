@@ -1,23 +1,29 @@
 ---
-description: Draft content (WIP case studies, placeholders, DraftNotes, Storybook at /dev/) shows on dev and feature-branch previews only
-globs: Code/src/pages/**, Code/src/components/case-studies/**, Code/src/components/case-study/DraftNote.astro, Code/src/lib/env.ts, Code/src/lib/deploy-stage.mjs, Code/astro.config.mjs
+description: Draft content (behind the drafts toggle on dev and feature previews), dev mode (Storybook at /dev/, dev server only), and experiments (src/experiments/, never merged)
+globs: Code/src/pages/**, Code/src/experiments/**, Code/src/components/case-studies/**, Code/src/components/case-study/DraftNote.astro, Code/src/components/case-study/DraftContent.astro, Code/src/lib/env.ts, Code/src/lib/deploy-stage.mjs, Code/src/lib/experiments.mjs, Code/astro.config.mjs
 alwaysApply: false
 ---
 
-Auto-attaches when editing pages, case studies, or the Astro config. Draft content
-(a case study in progress, placeholder images, `DraftNote`s, the Storybook
-catalog at `/dev/`) renders on the dev server and on Vercel previews of feature branches only.
-Never on staging, production, or a local `npm run build`.
+Auto-attaches when editing pages, experiments, case studies, or the Astro config.
 
-- Gate draft content on `showDraftContent` from `Code/src/lib/env.ts`, never on
-  `import.meta.env.DEV` alone (it is `false` on every Vercel deploy, previews included).
-- Case study drafts go in `Code/src/components/case-studies/drafts/`.
-- The component catalog is Storybook at `/dev/`. Add `Component.stories.ts`
-  beside the component. `npm run lint` fails when one is missing. Storybook is
-  built into `dist/dev` on feature-branch previews only. A static page under
-  `src/pages/dev/` still ships in every environment.
-- Merging drafts into `staging` is a warning; into `main` it is an error
-  (`npm run draft:check`).
-- Never weaken the draft check or the `/dev/` build guard in `Code/astro.config.mjs`.
+- **Draft content** (a case study in progress, a `draft: true` study, placeholder
+  images, `DraftNote`s) is built on the dev server and Vercel previews of feature
+  branches only, where the Drafts switch in the environment badge shows or hides
+  it. Never on staging, production, or a local `npm run build`.
+  - Gate it on `includeDraftContent` from `Code/src/lib/env.ts`, never on
+    `import.meta.env.DEV` alone (it is `false` on every Vercel deploy).
+  - Mark draft markup `data-draft-only`, or wrap it in `DraftContent` with the
+    shipped version in its `published` slot, so the toggle can hide it.
+  - Case study drafts go in `Code/src/components/case-studies/drafts/`.
+  - Merging drafts into `staging` is a warning; into `main` it is an error.
+- **Dev mode** is the dev server only (`isDevMode`): Storybook at `/dev/` and the
+  Figma capture button. No deploy has them. Add `Component.stories.ts` beside a
+  component; `npm run lint` fails when one is missing.
+- **Experiments** (pages never meant to ship) go in `Code/src/experiments/<name>.astro`,
+  served at `/experiments/<name>/` on dev and feature previews. Never in
+  `src/pages/`. A pull request into `staging` or `main` fails until they are
+  deleted or promoted into real components.
+- Never weaken the draft check (`npm run draft:check`) or the page guard in
+  `Code/astro.config.mjs`.
 
-Full guidance: `Agents/context/draft-content.md`.
+Full guidance: `Agents/context/draft-content.md` and `Agents/context/experiments.md`.

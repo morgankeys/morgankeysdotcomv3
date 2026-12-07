@@ -82,13 +82,28 @@ export const environmentBadge: string | undefined = (() => {
 })();
 
 /**
- * Draft content: work-in-progress case studies, placeholder images, and
- * DraftNotes. It renders in
+ * Draft content: work-in-progress case studies, hidden (`draft: true`)
+ * studies, placeholder images, and DraftNotes. It is built into the page in
  * development and on feature-branch previews, never on staging, production,
- * or a local `npm run build`. See Agents/context/draft-content.md.
+ * or a local `npm run build`.
+ *
+ * Where it is built, the drafts toggle in the environment badge shows or
+ * hides it in the browser (DRAFTS_STORAGE_KEY), so a reviewer can see the
+ * page both ways. Mark draft markup `data-draft-only`, and the markup that
+ * ships in its place `data-published-only`; DraftContent.astro does both.
+ * See Agents/context/draft-content.md.
  */
-export const showDraftContent =
+export const includeDraftContent =
   deployStage === "development" || deployStage === "preview";
+
+/** localStorage key for the drafts toggle: "hidden", or anything else for shown. */
+export const DRAFTS_STORAGE_KEY = "drafts";
+
+/**
+ * Dev mode: the Storybook catalog at /dev/ and dev tools such as the Figma
+ * capture button. The dev server (`npm run dev`) only; no deploy has them.
+ */
+export const isDevMode = deployStage === "development";
 
 /**
  * GA4 measurement ID, production only. PUBLIC_GA_MEASUREMENT_ID is set in

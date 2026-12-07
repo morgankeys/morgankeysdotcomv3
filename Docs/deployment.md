@@ -3,11 +3,14 @@
 The site deploys from GitHub to Vercel. One Vercel project serves both
 environments, distinguished by branch.
 
-| Branch         | Vercel environment | URL                                   | Draft content |
-| -------------- | ------------------ | ------------------------------------- | ------------- |
-| `main`         | Production         | https://morgankeys.com                | Hidden        |
-| `staging`      | Preview            | https://staging.morgankeys.com        | Hidden        |
-| feature branch | Preview            | a per-branch `*.vercel.app` preview   | Shown         |
+| Branch         | Vercel environment | URL                                   | Draft content         | Experiments |
+| -------------- | ------------------ | ------------------------------------- | --------------------- | ----------- |
+| `main`         | Production         | https://morgankeys.com                | Not built             | Not built   |
+| `staging`      | Preview            | https://staging.morgankeys.com        | Not built             | Not built   |
+| feature branch | Preview            | a per-branch `*.vercel.app` preview   | Built, behind toggle  | Built       |
+
+Storybook and other dev tools run on the dev server (`npm run dev`) only. No
+deploy has them.
 
 Vercel allows exactly one production branch per project. `staging` is therefore
 a Preview deployment with a domain pinned to the branch, so the hostname always
@@ -23,13 +26,13 @@ feature branch  ->  PR into staging  ->  auto-deploys to staging.morgankeys.com
 Pushing straight to `staging` works too; `main` is protected and moves only
 through a PR.
 
-## Draft content on previews
+## Draft content and experiments on previews
 
-A feature branch's Vercel preview shows draft content: case studies in progress,
-placeholder images, open-item notes, and the Storybook component catalog at
-`/dev/`. That
-lets a pull request be reviewed in its own preview. Staging and production
-never show it.
+A feature branch's Vercel preview builds draft content (case studies in
+progress, hidden studies, placeholder images, open-item notes) and the
+branch's experiments at `/experiments/<name>/`. A Drafts switch in the
+environment badge shows or hides the drafts, so a pull request can be reviewed
+as it is and as it would ship. Staging and production never build either.
 
 The build decides from Vercel's system variables `VERCEL_ENV` and
 `VERCEL_GIT_COMMIT_REF` (exposed by default), plus `PUBLIC_ENV`. Drafts show
@@ -38,8 +41,9 @@ when `PUBLIC_ENV` is `production`. If Vercel stops exposing those variables,
 previews fall back to hiding drafts.
 
 CI grades draft content by the pull request's target: a warning into `staging`,
-an error into `main`. See
-[`Agents/context/draft-content.md`](../Agents/context/draft-content.md).
+an error into `main`. Experiments are an error into either. See
+[`Agents/context/draft-content.md`](../Agents/context/draft-content.md) and
+[`Agents/context/experiments.md`](../Agents/context/experiments.md).
 
 ## Environment variables
 
@@ -89,6 +93,9 @@ branch, `{environment}: {branch}`, so a tab is never mistaken for the live site:
 | `Vercel: <branch>`     | any Vercel preview, e.g. `Vercel: staging` on staging     |
 | `Prod: <branch>`       | a production build served anywhere but Vercel             |
 | none                   | the live site: production on Vercel, or a build of `main` |
+
+Where draft content is built, the badge also holds the **Drafts** switch, and
+on the dev server a **Storybook** link to `/dev/`.
 
 The text is `environmentBadge` in `Code/src/lib/env.ts`. Vercel is detected by
 the `VERCEL=1` variable it sets on every build. The branch comes from

@@ -9,6 +9,7 @@
 import "../styles/global.css";
 import "../styles/brand.css";
 import EnvironmentBadge from "../components/EnvironmentBadge.astro";
+import DraftsInit from "../components/DraftsInit.astro";
 import ImageZoomOverlay from "../components/ImageZoomOverlay.astro";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import type { ImageMetadata } from "astro";
@@ -80,6 +81,8 @@ const shareImageURL = new URL(shareImage.src, Astro.site);
 
     {/* GA4, production only; see gaMeasurementId in lib/env.ts. */}
     {gaMeasurementId && <GoogleAnalytics id={gaMeasurementId} />}
+
+    <DraftsInit />
 
     <!-- Prevent FOUC by setting data-theme from localStorage before first paint.
          No stored value means "system": follow prefers-color-scheme, live. -->

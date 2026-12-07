@@ -43,8 +43,9 @@ export interface CaseStudyMeta {
   aliases?: string[];
   /**
    * Hide the whole study, card, overlay, and `/work/<id>/` page, everywhere
-   * draft content is hidden: staging, production, and local builds. It still
-   * shows on the dev server and feature-branch previews.
+   * draft content is left out: staging, production, and local builds. On
+   * the dev server and feature-branch previews it is built, and the drafts
+   * toggle shows or hides it.
    * See Agents/context/draft-content.md.
    */
   draft?: boolean;

@@ -23,7 +23,7 @@ This document is the **how the site works and how to work with it** guide for AI
 **Key commands** (run in `Code/`):
 
 - `npm run tokens` — Regenerate CSS custom properties from Figma exports
-- `npm run dev` — Start dev server (localhost:4321); Storybook is at `/dev/`
+- `npm run dev` — Start dev server (localhost:4321); Storybook is at `/dev/` (dev mode only)
 - `npm run storybook` — Storybook on its own, at `http://127.0.0.1:6006/`
 - `npm run build` — Build to `dist/`
 - `npm run lint` — Prettier check + ESLint + Stylelint
@@ -69,7 +69,7 @@ Code/
 ├── scripts/
 │   ├── ds-validate.mjs        # Design-system compliance validation
 │   ├── stories-check.mjs      # Fails lint when a component has no story
-│   ├── build-storybook-dev.mjs # Writes Storybook to dist/dev on feature previews
+│   ├── draft-check.mjs        # Grades draft content and experiments by PR target
 │   └── generate-placeholder.mjs  # Dev utility (raster image generator)
 ├── src/
 │   ├── styles/
@@ -123,8 +123,9 @@ Code/
 │   ├── pages/
 │   │   ├── index.astro        # Home page: renders components/HomePage.astro
 │   │   └── work/[id].astro    # Each case study's route, /work/<id>/: the home page with that study open
+│   ├── experiments/           # Throwaway pages at /experiments/<name>/ (dev + feature previews; never merged)
 │   └── assets/                # Images (processed by astro:assets)
-├── .storybook/                # Component catalog, served at /dev/ (dev + feature previews)
+├── .storybook/                # Component catalog, served at /dev/ (dev server only)
 └── dist/                      # Build output (gitignored; regenerate with `npm run build`)
 ```
 
@@ -958,12 +959,14 @@ To add a study:
 3. Write the fragment in `src/components/case-studies/` and render it on the page.
 
 To hide a whole study, card and route included, set `draft: true` on its registry
-entry; it then shows only on the dev server and feature-branch previews.
+entry; it is then built only on the dev server and feature-branch previews,
+where the drafts toggle in the environment badge shows or hides it.
 
 A study still being written keeps its long-form body in
-`src/components/case-studies/drafts/` behind `showDraftContent`, with placeholder
-images and `DraftNote` open items. It shows on the dev server and feature-branch
-previews, and staging and production show the minimal variant. See
+`src/components/case-studies/drafts/`, wrapped in `DraftContent` with the minimal
+variant in its `published` slot, plus placeholder images and `DraftNote` open
+items. The dev server and feature-branch previews build both and the drafts
+toggle picks one; staging and production build only the minimal variant. See
 [`Agents/context/draft-content.md`](../Agents/context/draft-content.md).
 
 The carousel card and the study's route appear on their own — `HomePage.astro` and
@@ -1182,7 +1185,7 @@ scrolls away with it.
 | `npm run tokens`                  | Regenerate tokens from Figma exports            | Runs `tokens:unpack` + `tokens:build`                                             |
 | `npm run dev`                     | Start dev server                                | http://localhost:4321. Storybook is proxied at `/dev/`                            |
 | `npm run storybook`               | Storybook by itself                             | http://127.0.0.1:6006/                                                            |
-| `npm run build`                   | Build for production                            | Runs `tokens` first. Storybook is written to `dist/dev` on feature previews only  |
+| `npm run build`                   | Build for production                            | Runs `tokens` first. Storybook is not built; it runs on the dev server only       |
 | `npm run preview`                 | Preview production build                        | Runs after `build`                                                                |
 | `npm run lint`                    | Prettier, ESLint, Stylelint, story check        | Fix formatting with `npm run format`. A component needs a sibling story           |
 | `npm run check`                   | TypeScript and Astro type check (`astro check`) | Exit 1 on type errors                                                             |

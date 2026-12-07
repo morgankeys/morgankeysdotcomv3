@@ -6,15 +6,16 @@
 > for design-system cleanup (see
 > [design-in-code architecture.md](./design-in-code%20architecture.md)).
 
-**Files scanned:** 61
-**Total deviations:** 3
-**With rationale:** 3 of 3
+**Files scanned:** 63
+**Total deviations:** 5
+**With rationale:** 5 of 5
 **Needs review:** 0
 
 ## Summary by rule
 
 | Rule | Count |
 | ---- | ----- |
+| global-component-leak | 2 |
 | non-md-token | 2 |
 | raw-spacing | 1 |
 
@@ -42,6 +43,18 @@
     image-zoom.ts from its full-res rendition, so the box is sized before that
     file loads. A per-image value with no token equivalent; see the `width`
     entry above.
+
+### `src/styles/global.css`
+
+- **L40 · global-component-leak** — Selector `html[data-drafts="hidden"] [data-draft-only]` looks like component styling in global.css.
+  - Rationale: Intentional. The drafts toggle hides any element marked
+    `data-draft-only`, in any component, so the rule has to be global; scoping
+    it per component would miss new draft markup. It only matches where draft
+    content is built (dev and feature previews). See Agents/context/draft-content.md.
+- **L40 · global-component-leak** — Selector `html[data-drafts="shown"] [data-published-only]` looks like component styling in global.css.
+  - Rationale: Intentional. The counterpart of the rule above: it hides the
+    published fallback (`data-published-only`) while drafts are shown. Global
+    for the same reason. See Agents/context/draft-content.md.
 
 ## Rules enforced
 

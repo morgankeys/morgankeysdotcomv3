@@ -48,7 +48,22 @@ bash Agents/skills/pr/resume-check.sh --update
 - `Updated`: the script copied the newest PDF in. Commit it on its own, with the subject `Update resume to <file name>`, so it stays separate from the rest of the branch.
 - Exit code 2 (couldn't check): `gh` can't read markdown-resume, which may be private. In a cloud session, add `morgankeys/markdown-resume` to the session with read access and run the script again. If it still can't be read, continue without it and say the resume check did not run.
 
-## 3. Staging conflict check
+## 3. Experiments check
+
+Experiments never merge (`Agents/context/experiments.md`). Before pushing:
+
+```bash
+cd Code && npm run draft:check -- --base staging
+```
+
+If it lists experiments, stop and tell the user which ones. Offer to delete
+them, or to promote what is worth keeping into real components, before the
+pull request is opened. Do not open a pull request that the check would fail
+unless the user says to, and then say in its summary that the experiments must
+be removed before it merges. Draft-content warnings do not stop the PR; list
+them under a `## Draft content` heading in its body.
+
+## 4. Staging conflict check
 
 ```bash
 git fetch origin
@@ -105,7 +120,7 @@ git merge-tree --write-tree --name-only --messages HEAD origin/<branch>
 
 Skip candidates with no shared paths. If `git fetch` or `gh` fails, say the check did not run. Do not guess.
 
-## 4. Push and open the PR
+## 5. Push and open the PR
 
 ```bash
 git push -u origin HEAD
@@ -135,6 +150,6 @@ EOF
 
 Title matches the commit subject style. Summary is 1–3 bullets. Under Staging conflicts, write `None found.` or one bullet per finding from the check. Under Resume, write `Up to date.`, `Updated to <file name>.`, or `Not checked: <reason>.` Test plan is a short checklist for this change.
 
-## 5. Tell the user
+## 6. Tell the user
 
 Reply with the PR URL, then the resume result (up to date, updated to which file, or not checked and why), then the staging conflict note: none, or each finding with the other PR or branch and the files. Say when something must be sorted out before this can merge onto `staging`.

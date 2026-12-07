@@ -44,7 +44,8 @@ Load deep context **on demand** to reduce token costs. Use this routing table:
 | The resume PDF at `/resume.pdf`, updating it, or the resume check before a pull request | `Docs/resume-publishing.md` |
 | Google Analytics, tracking events, or adding interactive UI that should be measured | `Docs/analytics.md` |
 | Repo settings, merge methods, promoting `staging` to `main`, a diverged `main` and `staging`, or branch cleanup | `Docs/github.md` |
-| A case study in progress, placeholder images, `DraftNote`s, Storybook stories, `/dev/`, or a draft-check warning | `Agents/context/draft-content.md` |
+| A case study in progress, placeholder images, `DraftNote`s, the drafts toggle, Storybook stories, `/dev/`, dev tools, or a draft-check warning | `Agents/context/draft-content.md` |
+| A scratch page, components side by side, a spike, `/experiments/`, or a draft-check error about experiments | `Agents/context/experiments.md` |
 | Cloud Agent environment, the dev server already running, or environment setup | `Agents/context/cloud-agent.md` |
 
 When a `.cursor/rules/*.mdc` file auto-attaches because you're editing a relevant file, trust it — it has the just-in-time rules you need.
@@ -60,7 +61,11 @@ These apply across all tasks. They are phrased as portable principles so they su
 5. **Build output is generated, not source.** This site's Astro build writes to `Code/dist/` (gitignored). Regenerate with `npm run build` in `Code/`; never hand-edit it. The kit-level `Export/` folder is for other staged artifacts, not this Astro outDir.
 6. **Keep tracks of work organized on pushed feature branches.** Each track stays recognizable in its branch, commits, and pull request. Never commit or push to `main` or `staging` directly. Always branch from `staging`, commit there, and push the feature branch. Open pull requests into `staging`, and only when asked (`/pr` counts — `Agents/skills/pr/SKILL.md`). Detail is in `Agents/context/git-workflow.md`.
 
-7. **Draft content stays off staging and production.** Work-in-progress case studies, placeholder images, `DraftNote`s, the Storybook catalog at `/dev/`, and any fictional sample material render on the dev server and on Vercel previews of feature branches, so a pull request can be reviewed in its preview. They never render on staging or production. Merging draft content into `staging` is a warning to clean up; merging it into `main` is an error. Gate it on `showDraftContent`, and never weaken the checks that enforce this. See `Agents/context/draft-content.md`.
+7. **Draft content stays off staging and production.** Work-in-progress case studies, placeholder images, `DraftNote`s, and any fictional sample material are built on the dev server and on Vercel previews of feature branches, where the Drafts switch in the environment badge shows or hides them, so a pull request can be reviewed both ways. They are never built for staging or production. Merging draft content into `staging` is a warning to clean up; merging it into `main` is an error. Gate it on `includeDraftContent` and mark it `data-draft-only` (or use `DraftContent`), and never weaken the checks that enforce this. See `Agents/context/draft-content.md`.
+
+8. **Dev tools stay in dev mode.** Storybook at `/dev/`, the Figma capture button, and any new tool for building the site run on the dev server only (`isDevMode`). No deploy has them, feature previews included. See `Agents/context/draft-content.md`.
+
+9. **Experiments never merge.** A page that is not meant to ship (components side by side, a layout tried several ways, a spike) goes in `Code/src/experiments/<name>.astro`, served at `/experiments/<name>/` on the dev server and feature previews, never in `src/pages/`. Delete it, or promote what is worth keeping into real components, before the branch merges: a pull request into `staging` or `main` fails while any remain. See `Agents/context/experiments.md`.
 
 ## Operating notes
 
