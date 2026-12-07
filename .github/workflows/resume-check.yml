@@ -1,0 +1,40 @@
+name: Resume check
+
+# Compares Code/public/resume.pdf with the newest PDF published in the
+# markdown-resume repo, which can be private. See Docs/resume-publishing.md.
+#
+# Pull requests and pushes only warn, so an outdated resume never blocks
+# unrelated work. The daily run fails when the copy is outdated, so GitHub
+# emails you about it.
+
+on:
+  pull_request:
+    branches: [main, staging]
+  push:
+    branches: [staging]
+  schedule:
+    - cron: "23 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resume:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Code/public/resume.pdf
+            .github/scripts/resume-check.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Compare with the newest published resume
+        env:
+          GH_TOKEN: ${{ secrets.RESUME_REPO_TOKEN }}
+          SOURCE_REPO: morgankeys/markdown-resume
+          SOURCE_DIR: Published/Design
+          LOCAL_PDF: Code/public/resume.pdf
+          STRICT: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        run: bash .github/scripts/resume-check.sh
