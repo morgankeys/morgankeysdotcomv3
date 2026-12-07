@@ -247,10 +247,9 @@ const projects: Project[] = [
 ];
 
 /**
- * Served by a Vercel rewrite (Code/vercel.json) that proxies the published PDF
- * on the markdown-resume repo's `main` branch. GitHub serves that file as a
- * download; the rewrite relabels it so browsers open it inline. Not available
- * under `astro dev`.
+ * Code/public/resume.pdf, copied in by hand from the markdown-resume repo's
+ * published PDF (Docs/resume-publishing.md). Code/vercel.json labels it so
+ * browsers open it inline.
  */
 const resumeUrl = "/resume.pdf";
 

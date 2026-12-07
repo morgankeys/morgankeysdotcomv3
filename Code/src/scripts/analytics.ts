@@ -275,7 +275,7 @@ function handleLinkClick(event: MouseEvent): void {
   const path = url.pathname;
   const network = socialNetwork(host);
 
-  // /resume.pdf proxies the PDF in the markdown-resume repo (Code/vercel.json).
+  // /resume.pdf is a copy of the PDF published from the markdown-resume repo.
   // A direct link to that repo is checked before socials so it isn't counted
   // as a GitHub profile click.
   if (
