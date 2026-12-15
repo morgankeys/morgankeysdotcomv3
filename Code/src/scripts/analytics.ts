@@ -221,7 +221,10 @@ const SOCIAL_NETWORKS: Record<string, string> = {
 };
 
 /** Prototypes hosted outside Figma, each on its own host. */
-const PROTOTYPE_HOSTS = ["portfolio-opengov-coa-manager.vercel.app"];
+const PROTOTYPE_HOSTS = [
+  "portfolio-opengov-coa-manager.vercel.app",
+  "portfolio-opengov-network.vercel.app",
+];
 
 function onDomain(host: string, domain: string): boolean {
   return host === domain || host.endsWith(`.${domain}`);
