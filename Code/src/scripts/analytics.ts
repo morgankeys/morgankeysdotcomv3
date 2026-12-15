@@ -220,6 +220,9 @@ const SOCIAL_NETWORKS: Record<string, string> = {
   "threads.net": "threads",
 };
 
+/** Prototypes hosted outside Figma, each on its own host. */
+const PROTOTYPE_HOSTS = ["portfolio-opengov-coa-manager.vercel.app"];
+
 function onDomain(host: string, domain: string): boolean {
   return host === domain || host.endsWith(`.${domain}`);
 }
@@ -287,8 +290,9 @@ function handleLinkClick(event: MouseEvent): void {
   } else if (onDomain(host, "figma.com") && path.startsWith("/deck/")) {
     track("deck_open", params);
   } else if (
-    onDomain(host, "figma.com") &&
-    (path.startsWith("/make/") || path.startsWith("/proto/"))
+    (onDomain(host, "figma.com") &&
+      (path.startsWith("/make/") || path.startsWith("/proto/"))) ||
+    PROTOTYPE_HOSTS.includes(host)
   ) {
     track("prototype_open", params);
   } else if (network) {
